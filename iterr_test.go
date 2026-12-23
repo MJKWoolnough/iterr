@@ -80,6 +80,62 @@ func TestSeq(t *testing.T) {
 	}
 }
 
+func TestPull(t *testing.T) {
+	for n, test := range [...]testSeq{
+		{}, // 1
+		{ // 2
+			[]byte{0, 1, 2},
+			nil,
+		},
+		{ // 3
+			[]byte{0, 1, 2, 3},
+			nil,
+		},
+		{ // 4
+			[]byte{0, 1, 2},
+			io.EOF,
+		},
+		{ // 5
+			[]byte{0, 1, 2, 3},
+			io.EOF,
+		},
+	} {
+		next, stop := Pull(test.iter)
+		defer stop()
+
+		for m, v := range test.Nums {
+			i, err, ok := next()
+			if !ok {
+				t.Errorf("test %d.%d: expecting ok to be true", n+1, m+1)
+			} else if err != nil {
+				t.Errorf("test %d.%d: expecting err to be nil, got %v", n+1, m+1, err)
+			} else if i != v {
+				t.Errorf("test %d.%d: expecting num to be %d, got %d", n+1, m+1, v, i)
+			}
+		}
+
+		if test.Error != nil {
+			i, err, ok := next()
+			if ok {
+				t.Errorf("test %d.%d: expecting ok to be false", n+1, len(test.Nums)+1)
+			} else if i != 0 {
+				t.Errorf("test %d.%d: expecting num to be 0, got %d", n+1, len(test.Nums)+1, i)
+			} else if !errors.Is(err, test.Error) {
+				t.Errorf("test %d.%d: expecting err to be %v, got %v", n+1, len(test.Nums)+1, test.Error, err)
+			}
+		}
+
+		i, err, ok := next()
+		if ok {
+			t.Errorf("test %d.%d: expecting ok to be false", n+1, len(test.Nums)+2)
+		} else if !errors.Is(err, test.Error) {
+			t.Errorf("test %d.%d: expecting err to be %v, got %v", n+1, len(test.Nums)+2, test.Error, err)
+		} else if i != 0 {
+			t.Errorf("test %d.%d: expecting num to be 0, got %d", n+1, len(test.Nums)+2, i)
+		}
+	}
+}
+
 type testSeq2 struct {
 	Keys  []string
 	Nums  []uint8
