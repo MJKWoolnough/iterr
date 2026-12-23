@@ -37,20 +37,20 @@ func (r *result) collect(i uint8) error {
 
 func TestSeq(t *testing.T) {
 	for n, test := range [...]testSeq{
-		{},
-		{
+		{}, // 1
+		{ // 2
 			[]byte{0, 1, 2},
 			nil,
 		},
-		{
+		{ // 3
 			[]byte{0, 1, 2, 3},
 			nil,
 		},
-		{
+		{ // 4
 			[]byte{0, 1, 2},
 			io.EOF,
 		},
-		{
+		{ // 5
 			[]byte{0, 1, 2, 3},
 			io.EOF,
 		},
@@ -124,23 +124,23 @@ func (r result2) collect(k string, i uint8) error {
 
 func TestSeq2(t *testing.T) {
 	for n, test := range [...]testSeq2{
-		{},
-		{
+		{}, // 1
+		{ // 2
 			[]string{"A", "B", "C"},
 			[]byte{0, 1, 2},
 			nil,
 		},
-		{
+		{ // 3
 			[]string{"A", "B", "C", "D"},
 			[]byte{0, 1, 2, 3},
 			nil,
 		},
-		{
+		{ // 4
 			[]string{"A", "B", "C"},
 			[]byte{0, 1, 2},
 			io.EOF,
 		},
-		{
+		{ // 5
 			[]string{"A", "B", "C", "D"},
 			[]byte{0, 1, 2, 3},
 			io.EOF,
