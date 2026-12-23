@@ -48,15 +48,20 @@ func (i *Iter[V]) Iter(yield func(V) bool) {
 	}
 }
 
+// Type Iter2[V] wraps a Seq2[V], providing a standard iter.Seq2[V]
+// implementation as well as a ForEach method.
 type Iter2[K, V any] struct {
 	iter  Seq2[K, V]
 	Error error
 }
 
+// NewIter2 wraps the given Seq2[V] func into an *Iter2[V].
 func NewIter2[K, V any](fn Seq2[K, V]) *Iter2[K, V] {
 	return &Iter2[K, V]{iter: fn}
 }
 
+// ForEach runs the given func on each member of the iterator, stopping at the
+// first error from either the iterator or the given func.
 func (i *Iter2[K, V]) ForEach(fn func(K, V) error) error {
 	if i == nil {
 		return nil
@@ -71,6 +76,8 @@ func (i *Iter2[K, V]) ForEach(fn func(K, V) error) error {
 	return i.Error
 }
 
+// Iter is a standard iter.Seq2[V] style method. Any error generated is stored
+// in the Error field.
 func (i *Iter2[K, V]) Iter(yield func(K, V) bool) {
 	if i == nil || i.iter == nil {
 		return
