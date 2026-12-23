@@ -47,3 +47,36 @@ func (i *Iter[V]) Iter(yield func(V) bool) {
 		i.Error = err
 	}
 }
+
+type Iter2[K, V any] struct {
+	iter  Seq2[K, V]
+	Error error
+}
+
+func NewIter2[K, V any](fn Seq2[K, V]) *Iter2[K, V] {
+	return &Iter2[K, V]{iter: fn}
+}
+
+func (i *Iter2[K, V]) ForEach(fn func(K, V) error) error {
+	if i == nil {
+		return nil
+	}
+
+	for k, v := range i.Iter {
+		if i.Error = fn(k, v); i.Error != nil {
+			break
+		}
+	}
+
+	return i.Error
+}
+
+func (i *Iter2[K, V]) Iter(yield func(K, V) bool) {
+	if i == nil || i.iter == nil {
+		return
+	}
+
+	if err := i.iter(yield); err != nil {
+		i.Error = err
+	}
+}
