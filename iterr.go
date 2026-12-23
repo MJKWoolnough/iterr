@@ -1,6 +1,8 @@
 // Package iterr implements iterator-like types that return errors.
 package iterr
 
+import "iter"
+
 // The Seq[V] and Seq2[K, V] types mirror the stdlib iter.Seq[V] and
 // iter.Seq2[K, V] types, but additionally return errors.
 type (
@@ -46,6 +48,20 @@ func (i *Iter[V]) Iter(yield func(V) bool) {
 	if err := i.iter(yield); err != nil {
 		i.Error = err
 	}
+}
+
+func Pull[V any](fn Seq[V]) (func() (V, error, bool), func()) {
+	var err error
+
+	next, stop := iter.Pull(func(yield func(V) bool) {
+		err = fn(yield)
+	})
+
+	return func() (V, error, bool) {
+		v, ok := next()
+
+		return v, err, ok
+	}, stop
 }
 
 // Type Iter2[V] wraps a Seq2[V], providing a standard iter.Seq2[V]
