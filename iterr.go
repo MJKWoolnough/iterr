@@ -105,3 +105,17 @@ func (i *Iter2[K, V]) Iter(yield func(K, V) bool) {
 		i.Error = err
 	}
 }
+
+func Pull2[K, V any](fn Seq2[K, V]) (func() (K, V, error, bool), func()) {
+	var err error
+
+	next, stop := iter.Pull2(func(yield func(K, V) bool) {
+		err = fn(yield)
+	})
+
+	return func() (K, V, error, bool) {
+		k, v, ok := next()
+
+		return k, v, err, ok
+	}, stop
+}
