@@ -50,6 +50,7 @@ func (i *Iter[V]) Iter(yield func(V) bool) {
 	}
 }
 
+// Pull calls Pull on the internally stored Seq[V].
 func (i *Iter[V]) Pull() (func() (V, error, bool), func()) {
 	return Pull(i.iter)
 }
@@ -110,6 +111,7 @@ func (i *Iter2[K, V]) Iter(yield func(K, V) bool) {
 	}
 }
 
+// Pull calls Pull2 on the internally stored Seq2[V].
 func (i *Iter2[K, V]) Pull() (func() (K, V, error, bool), func()) {
 	return Pull2(i.iter)
 }
