@@ -227,3 +227,69 @@ func TestSeq2(t *testing.T) {
 		}
 	}
 }
+
+func TestPull2(t *testing.T) {
+	for n, test := range [...]testSeq2{
+		{}, // 1
+		{ // 2
+			[]string{"A", "B", "C"},
+			[]byte{0, 1, 2},
+			nil,
+		},
+		{ // 3
+			[]string{"A", "B", "C", "D"},
+			[]byte{0, 1, 2, 3},
+			nil,
+		},
+		{ // 4
+			[]string{"A", "B", "C"},
+			[]byte{0, 1, 2},
+			io.EOF,
+		},
+		{ // 5
+			[]string{"A", "B", "C", "D"},
+			[]byte{0, 1, 2, 3},
+			io.EOF,
+		},
+	} {
+		next, stop := Pull2(test.iter)
+		defer stop()
+
+		for m, v := range test.Nums {
+			k, i, err, ok := next()
+			if !ok {
+				t.Errorf("test %d.%d: expecting ok to be true", n+1, m+1)
+			} else if err != nil {
+				t.Errorf("test %d.%d: expecting err to be nil, got %v", n+1, m+1, err)
+			} else if k != test.Keys[m] {
+				t.Errorf("test %d.%d: expecting key to be %s, got %s", n+1, m+1, test.Keys[m], k)
+			} else if i != v {
+				t.Errorf("test %d.%d: expecting num to be %d, got %d", n+1, m+1, v, i)
+			}
+		}
+
+		if test.Error != nil {
+			k, i, err, ok := next()
+			if ok {
+				t.Errorf("test %d.%d: expecting ok to be false", n+1, len(test.Nums)+1)
+			} else if k != "" {
+				t.Errorf("test %d.%d: expecting key to be empty string, got %s", n+1, len(test.Nums)+1, k)
+			} else if i != 0 {
+				t.Errorf("test %d.%d: expecting num to be 0, got %d", n+1, len(test.Nums)+1, i)
+			} else if !errors.Is(err, test.Error) {
+				t.Errorf("test %d.%d: expecting err to be %v, got %v", n+1, len(test.Nums)+1, test.Error, err)
+			}
+		}
+
+		k, i, err, ok := next()
+		if ok {
+			t.Errorf("test %d.%d: expecting ok to be false", n+1, len(test.Nums)+2)
+		} else if !errors.Is(err, test.Error) {
+			t.Errorf("test %d.%d: expecting err to be %v, got %v", n+1, len(test.Nums)+2, test.Error, err)
+		} else if k != "" {
+			t.Errorf("test %d.%d: expecting key to be empty string, got %s", n+1, len(test.Nums)+2, k)
+		} else if i != 0 {
+			t.Errorf("test %d.%d: expecting num to be 0, got %d", n+1, len(test.Nums)+2, i)
+		}
+	}
+}
