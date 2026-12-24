@@ -106,6 +106,8 @@ func (i *Iter2[K, V]) Iter(yield func(K, V) bool) {
 	}
 }
 
+// Pull2 wraps the normal iter.Pull2[V]() function, providing the addition error
+// return from the next function.
 func Pull2[K, V any](fn Seq2[K, V]) (func() (K, V, error, bool), func()) {
 	var err error
 
