@@ -50,6 +50,8 @@ func (i *Iter[V]) Iter(yield func(V) bool) {
 	}
 }
 
+// Pull wraps the normal iter.Pull[V]() function, providing the addition error
+// return from the next function.
 func Pull[V any](fn Seq[V]) (func() (V, error, bool), func()) {
 	var err error
 
