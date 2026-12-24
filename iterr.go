@@ -50,6 +50,10 @@ func (i *Iter[V]) Iter(yield func(V) bool) {
 	}
 }
 
+func (i *Iter[V]) Pull() (func() (V, error, bool), func()) {
+	return Pull(i.iter)
+}
+
 // Pull wraps the normal iter.Pull[V]() function, providing the addition error
 // return from the next function.
 func Pull[V any](fn Seq[V]) (func() (V, error, bool), func()) {
@@ -104,6 +108,10 @@ func (i *Iter2[K, V]) Iter(yield func(K, V) bool) {
 	if err := i.iter(yield); err != nil {
 		i.Error = err
 	}
+}
+
+func (i *Iter2[K, V]) Pull() (func() (K, V, error, bool), func()) {
+	return Pull2(i.iter)
 }
 
 // Pull2 wraps the normal iter.Pull2[V]() function, providing the addition error
